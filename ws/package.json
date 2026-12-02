@@ -1,0 +1,13 @@
+{
+  "name": "zoonoticas-ws",
+  "version": "1.0.0",
+  "description": "Servidor WebSocket para progreso de descargas en tiempo real",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.3.2",
+    "socket.io": "^4.7.4"
+  }
+}

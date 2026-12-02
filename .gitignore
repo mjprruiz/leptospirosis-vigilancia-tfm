@@ -1,0 +1,45 @@
+# Archivos de entorno y credenciales (CONFIDENCIALIDAD)
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# Base de datos local y datos
+database/
+data/
+*.sql.gz
+*.dump
+
+# Temporales y caches del framework
+www/writable/cache/*
+!www/writable/cache/.gitkeep
+www/writable/logs/*
+!www/writable/logs/.gitkeep
+www/writable/session/*
+!www/writable/session/.gitkeep
+www/writable/uploads/*
+!www/writable/uploads/.gitkeep
+www/writable/exports/*
+!www/writable/exports/.gitkeep
+www/writable/debugbar/*
+
+# Dependencias Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Archivos de SO y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-workspace
+*.swp
+
+# Docker local data
+rabbitmq-data/
+redis-data/
+
+# Documentación interna / notas personales de sustentación
+docs/

@@ -1,0 +1,108 @@
+version: "3.9"
+
+services:
+  mariadb-leptospirosis:
+    build:
+      context: ./docker/mysql
+      args:
+        - MARIADB_IMAGE=${MARIADB_IMAGE:-mariadb:10.6}
+    container_name: mariadb-leptospirosis
+    ports:
+      - "${DB_PORT:-42500}:3306"
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_PASS:-password}
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - mariadb-lepto-data:/var/lib/mysql
+    restart: unless-stopped
+
+  redis-leptospirosis:
+    image: redis:7-alpine
+    container_name: redis-leptospirosis
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis-lepto-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  rabbitmq-leptospirosis:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq-leptospirosis
+    ports:
+      - "${RABBITMQ_PORT:-5673}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15673}:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq-lepto-data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+  leptospirosis-app:
+    build:
+      context: ./docker/php
+    container_name: leptospirosis-app
+    environment:
+      - host1=mariadb-leptospirosis
+      - user1=root
+      - pass1=${DB_PASS:-password}
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:-tfm_secret_key_demo}
+      - API_KEY_APP=${API_KEY_APP:-tfm_lepto_app_demo}
+      - URL_LOGIN=${URL_LOGIN:-/login}
+      - APP_BASE_URL=${APP_BASE_URL:-}
+      - RABBITMQ_HOST=rabbitmq-leptospirosis
+      - REDIS_HOST=redis-leptospirosis
+      - WS_PORT=${WS_PORT:-3002}
+      - WS_URL=${WS_URL:-auto}
+      - AUTH_MODE=${AUTH_MODE:-standalone}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./www:/var/www/html
+    depends_on:
+      - mariadb-leptospirosis
+      - redis-leptospirosis
+      - rabbitmq-leptospirosis
+    restart: unless-stopped
+
+  worker-leptospirosis:
+    build:
+      context: ./docker/worker
+    container_name: worker-leptospirosis
+    environment:
+      - DB_HOST=mariadb-leptospirosis
+      - DB_NAME=zoonoticas
+      - DB_USER=root
+      - DB_PASS=${DB_PASS:-password}
+      - RABBITMQ_HOST=rabbitmq-leptospirosis
+      - REDIS_HOST=redis-leptospirosis
+      - EXPORTS_DIR=/exports
+    volumes:
+      - ./worker:/worker
+      - ./www/writable/exports:/exports
+    depends_on:
+      - mariadb-leptospirosis
+      - redis-leptospirosis
+      - rabbitmq-leptospirosis
+    restart: unless-stopped
+
+  ws-leptospirosis:
+    build:
+      context: ./ws
+      dockerfile: ../docker/ws/Dockerfile
+    container_name: ws-leptospirosis
+    ports:
+      - "${WS_PORT:-3002}:3001"
+    environment:
+      - REDIS_HOST=redis-leptospirosis
+      - REDIS_PORT=6379
+      - WS_PORT=3001
+    depends_on:
+      - redis-leptospirosis
+    restart: unless-stopped
+
+volumes:
+  mariadb-lepto-data:
+  redis-lepto-data:
+  rabbitmq-lepto-data:
