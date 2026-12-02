@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   mariadb-leptospirosis:
     build:
@@ -56,6 +54,7 @@ services:
       - WS_PORT=${WS_PORT:-3002}
       - WS_URL=${WS_URL:-auto}
       - AUTH_MODE=${AUTH_MODE:-standalone}
+      - CI_ENVIRONMENT=${CI_ENVIRONMENT:-production}
     ports:
       - "${APP_PORT:-8080}:80"
     volumes:

@@ -5,9 +5,9 @@
 *.pem
 *.key
 
-# Base de datos local y datos
-database/
-data/
+# Base de datos local y datos (solo en la raíz del proyecto)
+/database/
+/data/
 *.sql.gz
 *.dump
 
